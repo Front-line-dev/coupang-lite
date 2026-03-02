@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Coupang Lite",
-  "description": "쿠팡 리뷰에서 쿠팡체험단 리뷰를 오버레이로 가립니다.",
+  "description": "쿠팡 이용을 편하게 하기 위한 확장 프로그램",
   "version": "0.1.0",
   "content_scripts": [
     {
