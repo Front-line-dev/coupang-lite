@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Coupang Lite",
+  "description": "쿠팡 리뷰에서 쿠팡체험단 리뷰를 오버레이로 가립니다.",
+  "version": "0.1.0",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.coupang.com/*"
+      ],
+      "js": [
+        "content/constants.js",
+        "content/dom-utils.js",
+        "content/rules/product-review-experience-rule.js",
+        "content/index.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
