@@ -42,7 +42,10 @@
   namespace.registry = { registerRules };
   globalThis.__COUPANG_LITE__ = namespace;
 
-  registerRules([namespace.rules?.productReviewExperienceRule]);
+  registerRules([
+    namespace.rules?.productReviewExperienceRule,
+    namespace.rules?.productReviewManipulationRule
+  ]);
   startMatchedRules();
   globalThis.addEventListener("pagehide", stopActiveRules, { once: true });
 })();

@@ -97,6 +97,57 @@
     return true;
   };
 
+  const upsertFixedBanner = ({
+    id,
+    className,
+    text,
+    style = {}
+  }) => {
+    if (!id || !text) return null;
+
+    let banner = document.getElementById(id);
+    if (!(banner instanceof HTMLElement)) {
+      banner = document.createElement("aside");
+      banner.id = id;
+      banner.setAttribute("role", "status");
+      document.body.append(banner);
+    }
+
+    banner.className = className ?? "";
+    banner.textContent = text;
+
+    Object.assign(banner.style, {
+      position: "fixed",
+      top: "76px",
+      left: "50%",
+      zIndex: "2147483647",
+      transform: "translateX(-50%)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      minHeight: "48px",
+      maxWidth: "min(720px, calc(100vw - 24px))",
+      padding: "12px 18px",
+      borderRadius: "999px",
+      border: "1px solid rgba(127, 29, 29, 0.18)",
+      boxShadow: "0 12px 30px rgba(127, 29, 29, 0.18)",
+      background: "rgba(254, 242, 242, 0.97)",
+      color: "#991b1b",
+      fontSize: "14px",
+      fontWeight: "700",
+      lineHeight: "1.45",
+      textAlign: "center",
+      backdropFilter: "blur(8px)"
+    }, style);
+
+    return banner;
+  };
+
+  const removeFixedBanner = (id) => {
+    if (!id) return;
+    document.getElementById(id)?.remove();
+  };
+
   const observeReviewRoot = (rootEl, onChange) => {
     let debounceId = 0;
 
@@ -116,6 +167,13 @@
     };
   };
 
-  namespace.utils = { normalizeText, isExperienceReview, applyOverlay, observeReviewRoot };
+  namespace.utils = {
+    normalizeText,
+    isExperienceReview,
+    applyOverlay,
+    upsertFixedBanner,
+    removeFixedBanner,
+    observeReviewRoot
+  };
   globalThis.__COUPANG_LITE__ = namespace;
 })();
