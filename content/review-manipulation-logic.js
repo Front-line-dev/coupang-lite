@@ -6,6 +6,16 @@
     return String(value).trim();
   };
 
+  const createCanonicalReviewCandidateQuery = ({ currentProductId } = {}) => ({
+    productId: normalizeProductId(currentProductId),
+    page: 1,
+    size: 10,
+    sortBy: "ORDER_SCORE_ASC",
+    ratingSummary: true,
+    ratings: "",
+    market: ""
+  });
+
   const buildSharedProductSummary = ({
     currentProductId,
     reviewerProducts = [],
@@ -62,7 +72,8 @@
   const api = {
     normalizeProductId,
     buildSharedProductSummary,
-    formatReviewManipulationWarning
+    formatReviewManipulationWarning,
+    createCanonicalReviewCandidateQuery
   };
 
   if (typeof module !== "undefined" && module.exports) {

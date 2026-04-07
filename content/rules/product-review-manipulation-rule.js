@@ -8,15 +8,11 @@
   const {
     buildSharedProductSummary,
     formatReviewManipulationWarning,
-    normalizeProductId
+    normalizeProductId,
+    createCanonicalReviewCandidateQuery
   } = reviewManipulationLogic;
 
   const createProductReviewManipulationRule = () => {
-    const REVIEW_SORT_MAP = {
-      "베스트순": "ORDER_SCORE_ASC",
-      "최신순": "DATE_DESC"
-    };
-
     let observerController = null;
     let rootPollId = 0;
     let analysisTimerId = 0;
@@ -31,46 +27,17 @@
       return normalizeProductId(match?.[1]);
     };
 
-    const getActiveReviewSort = (rootEl) => {
-      const buttons = [...rootEl.querySelectorAll("button")];
-      const activeButton = buttons.find((button) => {
-        const text = utils.normalizeText(button.textContent);
-        if (!(text in REVIEW_SORT_MAP)) return false;
-        return String(button.className).includes("twc-text-[#346aff]");
-      });
-
-      const activeText = utils.normalizeText(activeButton?.textContent);
-      return REVIEW_SORT_MAP[activeText] ?? REVIEW_SORT_MAP["베스트순"];
-    };
-
-    const getCurrentReviewPage = (rootEl) => {
-      const pageButtons = [...rootEl.querySelectorAll("button")].filter((button) =>
-        /^\d+$/.test(utils.normalizeText(button.textContent))
-      );
-
-      const activePageButton = pageButtons.find((button) =>
-        String(button.className).includes("twc-border-[#346aff]")
-      );
-
-      return Math.max(1, Number(utils.normalizeText(activePageButton?.textContent) || 1));
-    };
-
-    const fetchCurrentReviewCandidates = async (rootEl, currentProductId) => {
-      const reviewPage = getCurrentReviewPage(rootEl);
-      const reviewSort = getActiveReviewSort(rootEl);
-      const cacheKey = `${currentProductId}:${reviewPage}:${reviewSort}`;
+    const fetchCurrentReviewCandidates = async (currentProductId) => {
+      const candidateQuery = createCanonicalReviewCandidateQuery({ currentProductId });
+      const cacheKey = `${candidateQuery.productId}:${candidateQuery.page}:${candidateQuery.sortBy}`;
       const cached = reviewCandidatesCache.get(cacheKey);
       if (cached) return cached;
 
       const request = (async () => {
         const requestUrl = new URL("/next-api/review", globalThis.location.origin);
-        requestUrl.searchParams.set("productId", currentProductId);
-        requestUrl.searchParams.set("page", String(reviewPage));
-        requestUrl.searchParams.set("size", "10");
-        requestUrl.searchParams.set("sortBy", reviewSort);
-        requestUrl.searchParams.set("ratingSummary", "true");
-        requestUrl.searchParams.set("ratings", "");
-        requestUrl.searchParams.set("market", "");
+        Object.entries(candidateQuery).forEach(([key, value]) => {
+          requestUrl.searchParams.set(key, String(value));
+        });
 
         const response = await globalThis.fetch(requestUrl.toString(), {
           credentials: "include"
@@ -201,7 +168,7 @@
         return;
       }
 
-      const reviewerCandidates = await fetchCurrentReviewCandidates(rootEl, currentProductId);
+      const reviewerCandidates = await fetchCurrentReviewCandidates(currentProductId);
       if (reviewerCandidates.length < 2) {
         utils.removeFixedBanner(constants.REVIEW_MANIPULATION_BANNER_ID);
         return;
