@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Coupang Lite",
   "description": "쿠팡 이용을 편하게 하기 위한 확장 프로그램",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "content_scripts": [
     {
       "matches": [
