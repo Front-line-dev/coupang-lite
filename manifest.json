@@ -12,6 +12,7 @@
         "content/constants.js",
         "content/dom-utils.js",
         "content/review-manipulation-logic.js",
+        "content/rules/product-search-ad-rule.js",
         "content/rules/product-review-experience-rule.js",
         "content/rules/product-review-manipulation-rule.js",
         "content/index.js"

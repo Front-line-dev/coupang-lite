@@ -43,6 +43,7 @@
   globalThis.__COUPANG_LITE__ = namespace;
 
   registerRules([
+    namespace.rules?.productSearchAdRule,
     namespace.rules?.productReviewExperienceRule,
     namespace.rules?.productReviewManipulationRule
   ]);

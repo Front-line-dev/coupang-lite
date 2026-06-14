@@ -20,6 +20,30 @@
     REVIEW_MANIPULATION_RECALCULATION_MS: 400,
     REVIEW_PROFILE_PAGE_SIZE: 15,
     REVIEW_PROFILE_CONCURRENCY: 3,
+    SEARCH_RESULT_LIST_SELECTOR: [
+      "[class*=\"ProductList_productList\"]",
+      "ul.search-product-list",
+      "#product-list"
+    ].join(", "),
+    SEARCH_PRODUCT_CARD_SELECTOR: [
+      "li[class*=\"ProductUnit_productUnit\"]",
+      "li.search-product"
+    ].join(", "),
+    SEARCH_AD_MARKER_SELECTOR: [
+      "[class*=\"ad-badge\"]",
+      "[class*=\"AdBadge\"]",
+      "[class*=\"adBadge\"]",
+      "[class*=\"ad-marker\"]",
+      "[class*=\"AdMarker\"]",
+      "[class*=\"sponsored\"]",
+      "[class*=\"Sponsored\"]",
+      "span[class*=\"fw-opacity-50\"]"
+    ].join(", "),
+    SEARCH_AD_MARKER_TEXT: "광고",
+    SEARCH_AD_DIMMED_ATTR: "data-cl-search-ad-dimmed",
+    SEARCH_AD_MANAGED_POSITION_ATTR: "data-cl-search-ad-managed-position",
+    SEARCH_AD_OVERLAY_CLASS_NAME: "cl-search-ad-overlay",
+    SEARCH_AD_OVERLAY_TEXT: "광고",
     EXPERIENCE_REVIEW_PATTERNS: [
       "쿠팡 체험단",
       "쿠팡체험단"
