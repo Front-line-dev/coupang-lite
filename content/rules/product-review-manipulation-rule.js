@@ -27,6 +27,8 @@
       return normalizeProductId(match?.[1]);
     };
 
+    const isStaleAnalysis = (token) => !started || token !== analysisToken;
+
     const fetchCurrentReviewCandidates = async (currentProductId) => {
       const candidateQuery = createCanonicalReviewCandidateQuery({ currentProductId });
       const cacheKey = `${candidateQuery.productId}:${candidateQuery.page}:${candidateQuery.sortBy}`;
@@ -108,7 +110,6 @@
 
       const profilesReviews = payload?.rData?.profilesReviews;
       return {
-        totalPages: Math.max(1, Number(profilesReviews?.metadata?.totalPages) || 1),
         content: Array.isArray(profilesReviews?.content) ? profilesReviews.content : []
       };
     };
@@ -126,14 +127,6 @@
           if (productId) productIds.add(productId);
         });
 
-        for (let page = 1; page < firstPage.totalPages; page += 1) {
-          const nextPage = await fetchReviewProfilePage(candidate, page);
-          nextPage.content.forEach((entry) => {
-            const productId = normalizeProductId(entry?.productId);
-            if (productId) productIds.add(productId);
-          });
-        }
-
         return {
           reviewerKey: candidate.reviewerKey,
           displayName: candidate.displayName,
@@ -146,6 +139,34 @@
 
       reviewerProductsCache.set(candidate.reviewerKey, request);
       return request;
+    };
+
+    const collectReviewerProducts = async (reviewerCandidates, token) => {
+      const settledResults = [];
+      const workerCount = Math.min(
+        reviewerCandidates.length,
+        Math.max(1, Number(constants.REVIEW_PROFILE_CONCURRENCY) || 1)
+      );
+      let candidateIndex = 0;
+
+      const runWorker = async () => {
+        while (candidateIndex < reviewerCandidates.length) {
+          if (isStaleAnalysis(token)) return;
+
+          const currentIndex = candidateIndex;
+          candidateIndex += 1;
+
+          try {
+            const reviewerProducts = await getReviewerProducts(reviewerCandidates[currentIndex]);
+            settledResults[currentIndex] = { status: "fulfilled", value: reviewerProducts };
+          } catch (error) {
+            settledResults[currentIndex] = { status: "rejected", reason: error };
+          }
+        }
+      };
+
+      await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+      return settledResults.filter(Boolean);
     };
 
     const renderSummary = (summary) => {
@@ -174,9 +195,7 @@
         return;
       }
 
-      const settledResults = await Promise.allSettled(
-        reviewerCandidates.map((candidate) => getReviewerProducts(candidate))
-      );
+      const settledResults = await collectReviewerProducts(reviewerCandidates, token);
 
       if (!started || token !== analysisToken) return;
 

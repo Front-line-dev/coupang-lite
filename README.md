@@ -1,7 +1,7 @@
 # coupang-lite
 
 쿠팡 사이트에 적용되는 크롬 확장 프로그램입니다.  
-현재 기능: 쿠팡 상품 상세(`/vp/products/*`)의 상품 리뷰에서 쿠팡체험단 리뷰를 오버레이로 가리고, 클릭 시 해당 카드만 해제합니다.
+현재 기능: 쿠팡 상품 상세(`/vp/products/*`)의 상품 리뷰에서 쿠팡체험단 리뷰를 오버레이로 가리고, 리뷰 조작 가능성이 높은 상품에는 고정 경고 배너를 표시합니다.
 
 ## 설치 방법 (개발용)
 
@@ -20,13 +20,18 @@
    - 보조 문구: `클릭하면 리뷰를 볼 수 있습니다.`
 5. 오버레이를 클릭하면 해당 카드만 해제됩니다.
 6. 리뷰 페이지네이션 등 DOM 변경 시 `MutationObserver`로 다시 스캔합니다.
+7. 리뷰 조작 검사는 현재 상품의 낮은 평점순 리뷰 후보 10개를 조회합니다.
+8. 후보 리뷰 작성자별 프로필 리뷰는 첫 페이지 15개만 조회하고, `totalPages`의 추가 페이지는 요청하지 않습니다.
+9. 후보 작성자들이 현재 상품 외 공통으로 리뷰한 상품이 3개 이상이면 조작 가능성 경고 배너를 표시합니다.
 
 ## 파일 구조
 
 - `manifest.json`: MV3 매니페스트
 - `content/constants.js`: 상수/선택자/문구/속성 키
 - `content/dom-utils.js`: 텍스트 정규화, 체험단 판별, 오버레이 적용, 루트 관찰 유틸
+- `content/review-manipulation-logic.js`: 리뷰 조작 의심 요약 계산 및 요청 쿼리 생성
 - `content/rules/product-review-experience-rule.js`: 상품 상세 리뷰 규칙 구현 (`id/match/start/stop`)
+- `content/rules/product-review-manipulation-rule.js`: 상품 상세 리뷰 조작 의심 경고 규칙 구현 (`id/match/start/stop`)
 - `content/index.js`: 룰 등록/실행 레지스트리
 
 ## 규칙 확장 방법
